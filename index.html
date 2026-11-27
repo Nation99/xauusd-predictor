@@ -1,0 +1,2213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XAUUSD Price Predictor — Live Gold Technical Analysis</title>
+<meta name="description" content="Live XAUUSD gold spot price with RSI, MACD, EMA, ATR, pivots, Fibonacci levels, a technical signal and an ATR-based trade plan.">
+<style>html,body{margin:0;padding:0;background:#070b10;}body{padding:22px 14px;}@media(max-width:600px){body{padding:10px 6px;}}</style>
+</head>
+<body>
+<style>
+/* ================= XAUUSD PRICE PREDICTOR · SCOPED STYLES ================= */
+#xau-root {
+  --xau-bg: #0a0f15;
+  --xau-panel: #101923;
+  --xau-panel-2: #0d151e;
+  --xau-line: #223243;
+  --xau-line-soft: #1a2836;
+  --xau-text: #f2f6fb;
+  --xau-muted: #9fb2c5;
+  --xau-gold: #f5c451;
+  --xau-gold-deep: #c99a2e;
+  --xau-up: #2ee6a8;
+  --xau-down: #ff6b7a;
+  --xau-blue: #8aaeff;
+  --xau-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  display: block;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  color: var(--xau-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  text-align: left;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+#xau-root *,
+#xau-root *::before,
+#xau-root *::after { box-sizing: border-box; }
+
+#xau-root [hidden] { display: none !important; }
+
+#xau-root .xau-shell {
+  position: relative;
+  overflow: hidden;
+  padding: 22px;
+  border: 1px solid var(--xau-line);
+  border-radius: 18px;
+  background:
+    radial-gradient(900px 340px at 8% -8%, rgba(245, 196, 81, 0.10), transparent 60%),
+    radial-gradient(700px 300px at 100% 0%, rgba(122, 162, 255, 0.08), transparent 65%),
+    var(--xau-bg);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+}
+
+#xau-root h3,
+#xau-root h4,
+#xau-root p,
+#xau-root ul,
+#xau-root table,
+#xau-root th,
+#xau-root td { margin: 0; padding: 0; border: 0; background: transparent; color: inherit; font-family: inherit; }
+
+#xau-root button { margin: 0; text-transform: none; font-family: inherit; -webkit-appearance: none; appearance: none; box-shadow: none; }
+
+/* ------------------------------- header -------------------------------- */
+#xau-root .xau-head { padding-bottom: 18px; border-bottom: 1px solid var(--xau-line-soft); }
+
+#xau-root .xau-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+#xau-root .xau-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+#xau-root .xau-mark {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #ffe08a, #d8a62f);
+  color: #221800;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+#xau-root .xau-title { font-size: 19px; font-weight: 750; line-height: 1.2; letter-spacing: -0.015em; }
+#xau-root .xau-subtitle { margin-top: 3px; color: var(--xau-muted); font-size: 16px; line-height: 1.35; }
+
+#xau-root .xau-status {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-top: 4px;
+  color: #cfe0ee;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+#xau-root .xau-live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--xau-up);
+  box-shadow: 0 0 0 4px rgba(46, 230, 168, 0.14);
+  animation: xau-pulse 2.4s ease-in-out infinite;
+}
+
+#xau-root .xau-stale {
+  padding: 3px 7px;
+  border: 1px solid rgba(255, 107, 122, 0.55);
+  border-radius: 6px;
+  background: rgba(255, 107, 122, 0.12);
+  color: #ffb3bb;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+#xau-root .xau-price-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin: 20px 0 6px;
+}
+
+#xau-root .xau-price {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(48px, 9.4vw, 76px);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+#xau-root .xau-price.xau-dim { color: #d5dee8; }
+
+#xau-root .xau-change {
+  padding: 6px 11px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-family: var(--xau-mono);
+  font-size: 19px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#xau-root .xau-change.xau-up { border-color: rgba(46, 230, 168, 0.35); background: rgba(46, 230, 168, 0.12); color: var(--xau-up); }
+#xau-root .xau-change.xau-down { border-color: rgba(255, 107, 122, 0.35); background: rgba(255, 107, 122, 0.12); color: var(--xau-down); }
+#xau-root .xau-change.xau-change-flat { border-color: var(--xau-line); background: #16222e; color: var(--xau-muted); }
+
+#xau-root .xau-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  color: var(--xau-muted);
+  font-size: 16px;
+}
+#xau-root .xau-sep { opacity: 0.55; }
+
+#xau-root .xau-refresh { display: grid; gap: 9px; margin-top: 18px; }
+#xau-root .xau-refresh-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--xau-muted);
+  font-size: 16px;
+}
+#xau-root #xau-countdown { color: var(--xau-gold); font-weight: 700; }
+#xau-root #xau-tf-current { color: var(--xau-text); }
+
+#xau-root .xau-progress-track { height: 7px; border-radius: 999px; background: #1a2836; overflow: hidden; }
+#xau-root .xau-progress {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--xau-gold-deep), var(--xau-gold));
+  transition: width 0.45s linear;
+}
+
+#xau-root .xau-tf {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 3px;
+}
+#xau-root .xau-tf button {
+  min-height: 48px;
+  padding: 0 6px;
+  border: 1px solid #2b3c4e;
+  border-radius: 10px;
+  background: #16222e;
+  color: #c8d7e5;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+#xau-root .xau-tf button:hover { border-color: #455a70; background: #1b2a38; }
+#xau-root .xau-tf button:focus-visible { outline: 2px solid var(--xau-gold); outline-offset: 2px; }
+#xau-root .xau-tf button.is-active {
+  border-color: var(--xau-gold);
+  background: var(--xau-gold);
+  color: #211700;
+  box-shadow: 0 6px 18px rgba(245, 196, 81, 0.18);
+}
+
+/* -------------------------------- alert -------------------------------- */
+#xau-root .xau-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 13px 15px;
+  border: 1px solid rgba(255, 107, 122, 0.45);
+  border-radius: 12px;
+  background: rgba(255, 107, 122, 0.10);
+}
+#xau-root .xau-alert-main { display: grid; gap: 2px; min-width: 0; font-size: 16px; line-height: 1.4; }
+#xau-root .xau-alert-main strong { color: #ffc2c8; font-size: 16px; }
+#xau-root .xau-alert-main span { color: #ffd7db; }
+#xau-root .xau-retry {
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 107, 122, 0.6);
+  border-radius: 9px;
+  background: #3a1b22;
+  color: #ffd7db;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#xau-root .xau-retry:hover { background: #4a222b; }
+#xau-root .xau-retry:focus-visible { outline: 2px solid #ff9aa4; outline-offset: 2px; }
+
+/* ------------------------------- loading ------------------------------- */
+#xau-root .xau-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 11px 14px;
+  border: 1px solid var(--xau-line);
+  border-radius: 10px;
+  background: #0e1721;
+  color: #c8d7e5;
+  font-size: 16px;
+}
+#xau-root .xau-loading::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #3a4d61;
+  border-top-color: var(--xau-gold);
+  border-radius: 50%;
+  animation: xau-spin 0.9s linear infinite;
+}
+
+/* -------------------------------- cards -------------------------------- */
+#xau-root .xau-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 15px;
+  margin-top: 16px;
+}
+
+#xau-root .xau-card {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid var(--xau-line);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #111b26, #0e1721);
+}
+
+#xau-root .xau-verdict { grid-column: span 5; }
+#xau-root .xau-plan { grid-column: span 7; }
+#xau-root .xau-chart-card { grid-column: span 7; }
+#xau-root .xau-levels { grid-column: span 5; }
+#xau-root .xau-indicators { grid-column: span 7; }
+#xau-root .xau-fib { grid-column: span 5; }
+#xau-root .xau-disclaimer { grid-column: span 12; }
+
+#xau-root .xau-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 13px;
+}
+#xau-root .xau-card-head h3 {
+  color: #b9c9d9;
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+#xau-root .xau-tag {
+  flex: 0 0 auto;
+  padding: 3px 7px;
+  border: 1px solid #2b3c4e;
+  border-radius: 6px;
+  background: #16222e;
+  color: var(--xau-muted);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ------------------------------- verdict ------------------------------- */
+#xau-root .xau-verdict-main {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+#xau-root .xau-verdict-label {
+  font-size: clamp(34px, 5vw, 46px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+#xau-root .xau-verdict-label.is-buy { color: var(--xau-up); }
+#xau-root .xau-verdict-label.is-sell { color: var(--xau-down); }
+#xau-root .xau-verdict-label.is-neutral { color: var(--xau-gold); }
+
+#xau-root .xau-conf { flex: 0 0 auto; text-align: right; }
+#xau-root .xau-conf span { display: block; color: var(--xau-muted); font-size: 16px; }
+#xau-root .xau-conf b {
+  font-family: var(--xau-mono);
+  font-size: 22px;
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+#xau-root .xau-bar-track { height: 8px; margin: 12px 0 9px; border-radius: 999px; background: #1b2836; overflow: hidden; }
+#xau-root .xau-verdict-bar { height: 100%; width: 0%; border-radius: 999px; transition: width 0.5s ease; }
+#xau-root .xau-verdict-bar.is-buy { background: linear-gradient(90deg, #199e75, var(--xau-up)); }
+#xau-root .xau-verdict-bar.is-sell { background: linear-gradient(90deg, #b53b49, var(--xau-down)); }
+#xau-root .xau-verdict-bar.is-neutral { background: linear-gradient(90deg, #a67c1c, var(--xau-gold)); }
+
+#xau-root .xau-verdict-sub { color: var(--xau-muted); font-size: 16px; line-height: 1.4; }
+
+#xau-root .xau-reasons { list-style: none; margin-top: 10px; }
+#xau-root .xau-reasons li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 0;
+  border-top: 1px solid var(--xau-line-soft);
+  color: #dbe6f1;
+  font-size: 16px;
+  line-height: 1.42;
+}
+#xau-root .xau-dotmark { flex: 0 0 auto; width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; background: var(--xau-muted); }
+#xau-root .xau-dotmark.bull { background: var(--xau-up); }
+#xau-root .xau-dotmark.bear { background: var(--xau-down); }
+#xau-root .xau-dotmark.neutral { background: var(--xau-gold); }
+
+/* -------------------------------- plan --------------------------------- */
+#xau-root .xau-plan-sub { margin: -4px 0 8px; color: var(--xau-muted); font-size: 16px; }
+#xau-root .xau-pill {
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  border: 1px solid #2b3c4e;
+  border-radius: 999px;
+  background: #16222e;
+  color: #c8d7e5;
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+#xau-root .xau-pill.buy { border-color: rgba(46, 230, 168, 0.45); background: rgba(46, 230, 168, 0.12); color: var(--xau-up); }
+#xau-root .xau-pill.sell { border-color: rgba(255, 107, 122, 0.45); background: rgba(255, 107, 122, 0.12); color: var(--xau-down); }
+#xau-root .xau-pill.neutral { border-color: rgba(245, 196, 81, 0.4); background: rgba(245, 196, 81, 0.10); color: var(--xau-gold); }
+
+#xau-root .xau-plan-list { display: grid; }
+#xau-root .xau-plan-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--xau-line-soft);
+}
+#xau-root .xau-plan-row:first-child { border-top: 0; }
+#xau-root .xau-plan-name { font-size: 16px; font-weight: 650; color: #dbe6f1; }
+#xau-root .xau-plan-right { text-align: right; }
+#xau-root .xau-plan-price {
+  font-family: var(--xau-mono);
+  font-size: 19px;
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+#xau-root .xau-plan-meta { color: var(--xau-muted); font-size: 16px; line-height: 1.3; }
+#xau-root .xau-plan-row.entry .xau-plan-price { color: var(--xau-gold); }
+#xau-root .xau-plan-row.sl .xau-plan-price { color: #ff9aa4; }
+#xau-root .xau-plan-row.tp .xau-plan-price { color: #7ff0c8; }
+
+#xau-root .xau-note { margin-top: 11px; color: var(--xau-muted); font-size: 16px; line-height: 1.45; }
+#xau-root .xau-muted { color: var(--xau-muted); font-size: 16px; }
+
+/* -------------------------------- chart -------------------------------- */
+#xau-root .xau-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 9px;
+  color: var(--xau-muted);
+  font-size: 16px;
+  white-space: nowrap;
+}
+#xau-root .xau-legend i { display: inline-block; width: 12px; height: 3px; margin-right: 3px; border-radius: 2px; vertical-align: middle; }
+#xau-root .xau-lg-price { background: var(--xau-gold); }
+#xau-root .xau-lg-ema { background: var(--xau-blue); }
+#xau-root .xau-lg-res { background: var(--xau-down); }
+#xau-root .xau-lg-sup { background: var(--xau-up); }
+
+#xau-root .xau-chart-wrap { width: 100%; min-width: 0; }
+#xau-root #xau-chart { display: block; width: 100%; height: 270px; }
+#xau-root .xau-chart-meta { margin-top: 8px; color: var(--xau-muted); font-size: 16px; font-family: var(--xau-mono); }
+
+/* ------------------------------- levels -------------------------------- */
+#xau-root .xau-levels-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+#xau-root .xau-col-title {
+  margin-bottom: 2px !important;
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+#xau-root .xau-col-title.xau-res { color: var(--xau-down); }
+#xau-root .xau-col-title.xau-sup { color: var(--xau-up); }
+
+#xau-root .xau-lvl {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--xau-line-soft);
+}
+#xau-root .xau-lvl:last-child { border-bottom: 0; }
+#xau-root .xau-lvl-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+#xau-root .xau-lvl-key { color: var(--xau-gold); font-size: 16px; font-weight: 800; }
+#xau-root .xau-lvl-val {
+  font-family: var(--xau-mono);
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#xau-root .xau-lvl-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 1px;
+}
+#xau-root .xau-lvl-name { min-width: 0; color: var(--xau-muted); font-size: 16px; line-height: 1.3; }
+#xau-root .xau-lvl-dist { flex: 0 0 auto; color: var(--xau-muted); font-size: 16px; white-space: nowrap; }
+
+/* -------------------------------- tables -------------------------------- */
+#xau-root .xau-table-wrap { width: 100%; overflow-x: hidden; }
+#xau-root .xau-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+#xau-root .xau-table th,
+#xau-root .xau-table td {
+  padding: 9px 7px;
+  border-bottom: 1px solid var(--xau-line-soft);
+  font-size: 16px;
+  text-align: left;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+#xau-root .xau-table thead th {
+  padding-top: 0;
+  color: var(--xau-muted);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+#xau-root .xau-table thead th:last-child,
+#xau-root .xau-table tbody td:last-child { text-align: right; }
+#xau-root .xau-table tbody th { color: #dbe6f1; font-weight: 650; }
+#xau-root .xau-table tbody tr:last-child th,
+#xau-root .xau-table tbody tr:last-child td { border-bottom: 0; }
+#xau-root .xau-mono { font-family: var(--xau-mono); font-variant-numeric: tabular-nums; }
+#xau-root .xau-sub { color: var(--xau-muted); font-size: 16px; line-height: 1.3; }
+
+#xau-root .xau-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border: 1px solid #2b3c4e;
+  border-radius: 6px;
+  background: #16222e;
+  color: #c8d7e5;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+#xau-root .xau-badge.bull { border-color: rgba(46, 230, 168, 0.35); background: rgba(46, 230, 168, 0.10); color: var(--xau-up); }
+#xau-root .xau-badge.bear { border-color: rgba(255, 107, 122, 0.35); background: rgba(255, 107, 122, 0.10); color: var(--xau-down); }
+#xau-root .xau-badge.warn { border-color: rgba(245, 196, 81, 0.35); background: rgba(245, 196, 81, 0.10); color: var(--xau-gold); }
+
+#xau-root .xau-fib-head { margin-bottom: 7px; color: #dbe6f1; font-size: 16px; line-height: 1.4; }
+#xau-root .xau-fib-table th:first-child { width: 32%; }
+#xau-root .xau-fib-table th:last-child,
+#xau-root .xau-fib-table td:last-child { width: 36%; }
+#xau-root .xau-fib-table tr.is-nearest th,
+#xau-root .xau-fib-table tr.is-nearest td { background: rgba(245, 196, 81, 0.07); }
+#xau-root .xau-fib-table tr.is-nearest th { color: var(--xau-gold); }
+#xau-root .xau-fib-dist { color: var(--xau-muted); font-size: 16px; text-align: right; }
+
+/* ------------------------------ disclaimer ------------------------------ */
+#xau-root .xau-disclaimer {
+  border-color: rgba(245, 196, 81, 0.30);
+  background: linear-gradient(180deg, rgba(245, 196, 81, 0.075), rgba(14, 23, 33, 0.9));
+}
+#xau-root .xau-disc-main { color: #f4e9cd; font-size: 16px; font-weight: 600; line-height: 1.5; }
+#xau-root .xau-fine { margin-top: 8px; color: var(--xau-muted); font-size: 16px; line-height: 1.5; }
+
+#xau-root .xau-foot {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--xau-line-soft);
+  color: #7e93a8;
+  font-size: 16px;
+}
+
+/* ------------------------------ responsive ------------------------------ */
+@media (max-width: 980px) {
+  #xau-root .xau-verdict,
+  #xau-root .xau-plan,
+  #xau-root .xau-chart-card,
+  #xau-root .xau-levels,
+  #xau-root .xau-indicators,
+  #xau-root .xau-fib,
+  #xau-root .xau-disclaimer { grid-column: span 12; }
+  #xau-root .xau-verdict-main { align-items: center; }
+}
+
+@media (max-width: 600px) {
+  #xau-root .xau-shell { padding: 15px 13px; border-radius: 14px; }
+  #xau-root .xau-title { font-size: 17px; }
+  #xau-root .xau-subtitle { font-size: 16px; }
+  #xau-root .xau-mark { width: 42px; height: 42px; }
+  #xau-root .xau-price { font-size: clamp(44px, 12vw, 58px); }
+  #xau-root .xau-change { font-size: 17px; padding: 5px 9px; }
+  #xau-root .xau-price-line { gap: 8px 10px; margin-top: 16px; }
+  #xau-root .xau-card { padding: 14px; }
+  #xau-root .xau-levels-grid { grid-template-columns: 1fr; gap: 6px; }
+  #xau-root .xau-lvl { padding: 8px 0; }
+  #xau-root .xau-table th,
+  #xau-root .xau-table td { padding: 8px 4px; }
+  #xau-root .xau-table thead th { font-size: 16px; }
+  #xau-root .xau-legend { font-size: 16px; gap: 3px 7px; }
+  #xau-root #xau-chart { height: 235px; }
+  #xau-root .xau-chart-meta { font-size: 16px; }
+  #xau-root .xau-alert { flex-direction: column; align-items: stretch; }
+  #xau-root .xau-retry { width: 100%; }
+  #xau-root .xau-verdict-main { flex-wrap: wrap; }
+  #xau-root .xau-foot { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #xau-root * { animation: none !important; transition: none !important; }
+}
+
+@keyframes xau-pulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(46, 230, 168, 0.10); }
+  50% { box-shadow: 0 0 0 7px rgba(46, 230, 168, 0.02); }
+}
+@keyframes xau-spin { to { transform: rotate(360deg); } }
+
+</style>
+
+<!-- ================= XAUUSD PRICE PREDICTOR · START ================= -->
+<div id="xau-root">
+  <div class="xau-shell">
+
+    <header class="xau-head">
+      <div class="xau-top">
+        <div class="xau-brand">
+          <span class="xau-mark" aria-hidden="true">Au</span>
+          <div>
+            <div class="xau-title" role="heading" aria-level="2">XAUUSD Price Predictor</div>
+            <div class="xau-subtitle">Live gold spot · multi-timeframe technical analysis</div>
+          </div>
+        </div>
+        <div class="xau-status">
+          <span class="xau-live-dot" aria-hidden="true"></span>
+          <span>LIVE</span>
+          <span id="xau-stale" class="xau-stale" hidden>STALE DATA</span>
+        </div>
+      </div>
+
+      <div class="xau-price-line">
+        <div class="xau-price" id="xau-price" aria-live="polite">—</div>
+        <div class="xau-change xau-change-flat" id="xau-change">Loading live quote…</div>
+      </div>
+
+      <div class="xau-meta-row">
+        <span id="xau-updated">Last updated —</span>
+        <span class="xau-sep">·</span>
+        <span id="xau-source">Source: Twelve Data · XAU/USD spot</span>
+      </div>
+
+      <div class="xau-refresh">
+        <div class="xau-refresh-top">
+          <span id="xau-countdown">Refresh in 30s</span>
+          <span>Timeframe <b id="xau-tf-current">1h</b></span>
+        </div>
+        <div class="xau-progress-track" aria-hidden="true"><div id="xau-progress" class="xau-progress"></div></div>
+        <div class="xau-tf" role="group" aria-label="Chart timeframe">
+          <button type="button" data-tf="15m" aria-pressed="false">15m</button>
+          <button type="button" data-tf="1h" aria-pressed="true" class="is-active">1h</button>
+          <button type="button" data-tf="4h" aria-pressed="false">4h</button>
+          <button type="button" data-tf="1D" aria-pressed="false">1D</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="xau-alert" class="xau-alert" role="alert" hidden>
+      <div class="xau-alert-main">
+        <strong>Data notice</strong>
+        <span id="xau-alert-text"></span>
+      </div>
+      <button type="button" id="xau-retry" class="xau-retry">Retry now</button>
+    </div>
+
+    <div id="xau-loading" class="xau-loading" aria-live="polite">Loading live gold data…</div>
+
+    <main class="xau-grid">
+
+      <section class="xau-card xau-verdict">
+        <div class="xau-card-head">
+          <h3>Technical analysis signal</h3>
+          <span class="xau-tag">Not a guarantee</span>
+        </div>
+        <div class="xau-verdict-main">
+          <div id="xau-verdict-label" class="xau-verdict-label is-neutral">—</div>
+          <div class="xau-conf">
+            <span>Confidence</span>
+            <b id="xau-verdict-conf">—</b>
+          </div>
+        </div>
+        <div class="xau-bar-track" aria-hidden="true"><div id="xau-verdict-bar" class="xau-verdict-bar"></div></div>
+        <div id="xau-verdict-sub" class="xau-verdict-sub">Technical analysis signal · not a guarantee</div>
+        <ul id="xau-verdict-reasons" class="xau-reasons"></ul>
+      </section>
+
+      <section class="xau-card xau-plan">
+        <div class="xau-card-head">
+          <h3>Trade plan</h3>
+          <span id="xau-plan-side" class="xau-pill neutral">—</span>
+        </div>
+        <div class="xau-plan-sub" id="xau-plan-side-note">—</div>
+        <div id="xau-plan-list" class="xau-plan-list">
+          <div class="xau-muted">Waiting for live data…</div>
+        </div>
+        <p class="xau-note" id="xau-plan-note"></p>
+      </section>
+
+      <section class="xau-card xau-chart-card">
+        <div class="xau-card-head">
+          <h3>Price chart</h3>
+          <span class="xau-legend"><i class="xau-lg-price"></i>Close <i class="xau-lg-ema"></i>EMA 50 <i class="xau-lg-res"></i>R <i class="xau-lg-sup"></i>S</span>
+        </div>
+        <div class="xau-chart-wrap">
+          <canvas id="xau-chart" height="270" aria-label="Recent closing prices with support and resistance levels"></canvas>
+        </div>
+        <div class="xau-chart-meta" id="xau-chart-meta">—</div>
+      </section>
+
+      <section class="xau-card xau-levels">
+        <div class="xau-card-head">
+          <h3>Support &amp; resistance</h3>
+          <span class="xau-tag">Nearest 3</span>
+        </div>
+        <div class="xau-levels-grid">
+          <div>
+            <h4 class="xau-col-title xau-res">Resistance</h4>
+            <div id="xau-res-list"><div class="xau-muted">—</div></div>
+          </div>
+          <div>
+            <h4 class="xau-col-title xau-sup">Support</h4>
+            <div id="xau-sup-list"><div class="xau-muted">—</div></div>
+          </div>
+        </div>
+        <p class="xau-note">Daily pivots, swing highs/lows and Fibonacci levels, sorted by distance from the live price.</p>
+      </section>
+
+      <section class="xau-card xau-indicators">
+        <div class="xau-card-head">
+          <h3>Indicators</h3>
+          <span class="xau-tag" id="xau-tf-current-2">1h</span>
+        </div>
+        <div class="xau-table-wrap">
+          <table class="xau-table">
+            <thead>
+              <tr><th scope="col">Indicator</th><th scope="col">Value</th><th scope="col">Read</th></tr>
+            </thead>
+            <tbody id="xau-ind-body">
+              <tr><td colspan="3" class="xau-muted">Waiting for live data…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="xau-note" id="xau-vol-note">Spot gold has no true volume; volume is shown only if the API supplies tick volume.</p>
+      </section>
+
+      <section class="xau-card xau-fib">
+        <div class="xau-card-head">
+          <h3>Fibonacci levels</h3>
+          <span class="xau-tag">Latest swing</span>
+        </div>
+        <div class="xau-fib-head" id="xau-fib-head">Waiting for swing data…</div>
+        <div class="xau-table-wrap">
+          <table class="xau-table xau-fib-table">
+            <thead>
+              <tr><th scope="col">Level</th><th scope="col">Price</th><th scope="col">Distance</th></tr>
+            </thead>
+            <tbody id="xau-fib-body">
+              <tr><td colspan="3" class="xau-muted">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="xau-card xau-disclaimer">
+        <div class="xau-card-head">
+          <h3>Risk disclaimer</h3>
+        </div>
+        <p class="xau-disc-main">For educational purposes only. Not financial advice. Trading gold involves high risk. Predictions are based on technical indicators and are not guaranteed.</p>
+        <p class="xau-fine">The verdict is a technical analysis signal, not a guarantee or an instruction to trade. Prices refresh every 30 seconds; candles reload only after a new candle closes. Data: Twelve Data (XAU/USD spot). Times shown in your local timezone. Leverage can amplify losses.</p>
+      </section>
+
+    </main>
+
+    <footer class="xau-foot">
+      <span>XAUUSD Price Predictor</span>
+      <span>Educational technical analysis · not investment advice</span>
+    </footer>
+  </div>
+</div>
+<!-- ================== XAUUSD PRICE PREDICTOR · END =================== -->
+
+
+<script>
+/* XAUUSD analysis engine - pure functions, no DOM, no network. */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.XAUEngine = factory();
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+
+  var PIVOT_CACHE = {};
+
+  function num(v) {
+    if (v === null || v === undefined || v === "") return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function mean(arr) {
+    var s = 0, n = 0;
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i] !== null && isFinite(arr[i])) { s += arr[i]; n++; }
+    }
+    return n ? s / n : null;
+  }
+
+  /* Normalise API candles: numbers only, oldest first, no invented values. */
+  function cleanCandles(raw) {
+    if (!Array.isArray(raw)) return [];
+    var out = [];
+    for (var i = 0; i < raw.length; i++) {
+      var c = raw[i] || {};
+      var o = num(c.open), h = num(c.high), l = num(c.low), cl = num(c.close);
+      if (o === null || h === null || l === null || cl === null) continue;
+      if (h < l) { var t = h; h = l; l = t; }
+      h = Math.max(h, o, cl);
+      l = Math.min(l, o, cl);
+      out.push({
+        datetime: String(c.datetime || c.time || ""),
+        open: o, high: h, low: l, close: cl,
+        volume: num(c.volume)
+      });
+    }
+    out.sort(function (a, b) { return a.datetime.localeCompare(b.datetime); });
+    return out;
+  }
+
+  function closesOf(candles) {
+    return candles.map(function (c) { return c.close; });
+  }
+
+  /* Simple moving average. Returns an array aligned to input; null until enough data. */
+  function sma(values, period) {
+    var out = new Array(values.length).fill(null);
+    if (!values.length || period < 1 || values.length < period) return out;
+    var sum = 0;
+    for (var i = 0; i < values.length; i++) {
+      sum += values[i];
+      if (i >= period) sum -= values[i - period];
+      if (i >= period - 1) out[i] = sum / period;
+    }
+    return out;
+  }
+
+  /* Exponential moving average seeded with the SMA of the first period. */
+  function ema(values, period) {
+    var out = new Array(values.length).fill(null);
+    if (!values.length || period < 1 || values.length < period) return out;
+    var sum = 0;
+    for (var i = 0; i < period; i++) sum += values[i];
+    out[period - 1] = sum / period;
+    var k = 2 / (period + 1);
+    for (var j = period; j < values.length; j++) {
+      out[j] = values[j] * k + out[j - 1] * (1 - k);
+    }
+    return out;
+  }
+
+  /* Wilder RSI. First average is a simple mean of the first 14 changes,
+     then Wilder smoothing. Output is always clamped to 0..100. */
+  function rsi(values, period) {
+    period = period || 14;
+    var out = new Array(values.length).fill(null);
+    if (!values.length || values.length < period + 1) return out;
+    var gain = 0, loss = 0, i, d;
+    for (i = 1; i <= period; i++) {
+      d = values[i] - values[i - 1];
+      if (d >= 0) gain += d; else loss -= d;
+    }
+    var avgGain = gain / period;
+    var avgLoss = loss / period;
+    out[period] = avgLoss === 0 ? 100 : (avgGain === 0 ? 0 : 100 - 100 / (1 + avgGain / avgLoss));
+    for (i = period + 1; i < values.length; i++) {
+      d = values[i] - values[i - 1];
+      avgGain = (avgGain * (period - 1) + Math.max(d, 0)) / period;
+      avgLoss = (avgLoss * (period - 1) + Math.max(-d, 0)) / period;
+      out[i] = avgLoss === 0 ? (avgGain === 0 ? 50 : 100)
+        : (avgGain === 0 ? 0 : 100 - 100 / (1 + avgGain / avgLoss));
+      out[i] = clamp(out[i], 0, 100);
+    }
+    return out;
+  }
+
+  /* MACD: EMA(fast) - EMA(slow), signal = EMA(signal) of the MACD line,
+     histogram = MACD - signal. Nulls are preserved while warming up. */
+  function macd(values, fast, slow, signalPeriod) {
+    fast = fast || 12; slow = slow || 26; signalPeriod = signalPeriod || 9;
+    var ef = ema(values, fast), es = ema(values, slow);
+    var line = values.map(function (_, i) {
+      return ef[i] !== null && es[i] !== null ? ef[i] - es[i] : null;
+    });
+    var first = line.findIndex(function (v) { return v !== null; });
+    var sig = new Array(values.length).fill(null);
+    var hist = new Array(values.length).fill(null);
+    if (first === -1) return { line: line, signal: sig, hist: hist };
+    var compact = line.slice(first);
+    var s = ema(compact, signalPeriod);
+    for (var i = 0; i < s.length; i++) {
+      if (s[i] !== null) {
+        sig[first + i] = s[i];
+        hist[first + i] = line[first + i] - s[i];
+      }
+    }
+    return { line: line, signal: sig, hist: hist };
+  }
+
+  /* Wilder ATR from true range. First ATR is the mean of the first 14 TRs. */
+  function atr(candles, period) {
+    period = period || 14;
+    var out = new Array(candles.length).fill(null);
+    if (candles.length < period + 1) return out;
+    var trs = new Array(candles.length).fill(null);
+    for (var i = 0; i < candles.length; i++) {
+      var c = candles[i], prevClose = i > 0 ? candles[i - 1].close : c.close;
+      trs[i] = Math.max(c.high - c.low, Math.abs(c.high - prevClose), Math.abs(c.low - prevClose));
+    }
+    var sum = 0;
+    for (var j = 1; j <= period; j++) sum += trs[j];
+    var a = sum / period;
+    out[period] = a;
+    for (var k = period + 1; k < candles.length; k++) {
+      a = (a * (period - 1) + trs[k]) / period;
+      out[k] = a;
+    }
+    return out;
+  }
+
+  /* Classic floor-trader pivots from the previous completed day. */
+  function pivotPoints(prevDay) {
+    if (!prevDay) return null;
+    var h = num(prevDay.high), l = num(prevDay.low), c = num(prevDay.close);
+    if (h === null || l === null || c === null || h < l) return null;
+    var p = (h + l + c) / 3;
+    return {
+      pivot: p,
+      r1: 2 * p - l, s1: 2 * p - h,
+      r2: p + (h - l), s2: p - (h - l),
+      r3: h + 2 * (p - l), s3: l - 2 * (h - p),
+      high: h, low: l, close: c, datetime: prevDay.datetime
+    };
+  }
+
+  /* The latest completed daily candle. If the newest bar is today, use the one before. */
+  function previousDay(daily) {
+    if (!daily || !daily.length) return null;
+    var today = new Date().toISOString().slice(0, 10);
+    var idx = daily.length - 1;
+    if (String(daily[idx].datetime).slice(0, 10) >= today) idx--;
+    return idx >= 0 ? daily[idx] : null;
+  }
+
+  /* Fractal swing detection over the last `lookback` candles.
+     A swing high needs `wing` lower highs on each side (and vice versa).
+     Falls back to the window's absolute high/low, flagged as fallback. */
+  function detectSwings(candles, lookback, wing) {
+    lookback = lookback || 50; wing = wing || 2;
+    var n = candles.length;
+    if (n < 5) return { high: null, low: null };
+    var start = Math.max(0, n - lookback);
+    var high = null, low = null, i, j;
+    for (i = n - wing - 1; i >= start + wing; i--) {
+      var isHigh = true, isLow = true;
+      for (j = i - wing; j <= i + wing; j++) {
+        if (j === i) continue;
+        if (candles[j].high >= candles[i].high) isHigh = false;
+        if (candles[j].low <= candles[i].low) isLow = false;
+      }
+      if (isHigh && !high) high = { price: candles[i].high, index: i, datetime: candles[i].datetime, fallback: false };
+      if (isLow && !low) low = { price: candles[i].low, index: i, datetime: candles[i].datetime, fallback: false };
+      if (high && low) break;
+    }
+    if (!high) {
+      var hi = -Infinity, hiIdx = start;
+      for (i = start; i < n; i++) if (candles[i].high > hi) { hi = candles[i].high; hiIdx = i; }
+      high = { price: hi, index: hiIdx, datetime: candles[hiIdx].datetime, fallback: true };
+    }
+    if (!low) {
+      var lo = Infinity, loIdx = start;
+      for (i = start; i < n; i++) if (candles[i].low < lo) { lo = candles[i].low; loIdx = i; }
+      low = { price: lo, index: loIdx, datetime: candles[loIdx].datetime, fallback: true };
+    }
+    return { high: high, low: low };
+  }
+
+  /* Fibonacci retracements and extensions of the latest swing leg. */
+  function fibLevels(swing) {
+    if (!swing || !swing.high || !swing.low) return null;
+    var hi = swing.high.price, lo = swing.low.price;
+    if (!(hi > lo)) return null;
+    var range = hi - lo;
+    var direction = swing.high.index > swing.low.index ? "up" : "down";
+    var retr = [23.6, 38.2, 50, 61.8, 78.6];
+    var ext = [127.2, 161.8];
+    var levels = retr.map(function (p) {
+      var price = direction === "up" ? hi - range * p / 100 : lo + range * p / 100;
+      return { ratio: p, price: price, kind: "retracement" };
+    });
+    ext.forEach(function (p) {
+      var price = direction === "up" ? hi + range * (p - 100) / 100 : lo - range * (p - 100) / 100;
+      levels.push({ ratio: p, price: price, kind: "extension" });
+    });
+    return {
+      direction: direction, high: hi, low: lo, range: range,
+      highIndex: swing.high.index, lowIndex: swing.low.index,
+      levels: levels
+    };
+  }
+
+  /* Trend label and score from price vs EMA 50/EMA 200 plus the 10-bar EMA 50 slope.
+     Score is -1..+1; a flat or mixed structure stays near zero. */
+  function trendOf(candles, e50, e200, atrValue) {
+    var n = candles.length, price = candles[n - 1].close;
+    var slope = null, slopeScore = 0;
+    if (e50[n - 1] !== null && n >= 12 && e50[n - 11] !== null) {
+      slope = e50[n - 1] - e50[n - 11];
+      if (atrValue) {
+        if (slope > 0.25 * atrValue) slopeScore = 1;
+        else if (slope < -0.25 * atrValue) slopeScore = -1;
+      } else {
+        slopeScore = slope > 0 ? 1 : slope < 0 ? -1 : 0;
+      }
+    }
+    var above50 = e50[n - 1] !== null ? price > e50[n - 1] : null;
+    var above200 = e200[n - 1] !== null ? price > e200[n - 1] : null;
+    var label = "Ranging";
+    if (above50 !== null && above200 !== null) {
+      if (above50 && above200 && (slope === null || slope >= 0)) label = "Bullish";
+      else if (!above50 && !above200 && (slope === null || slope <= 0)) label = "Bearish";
+      else label = "Mixed";
+    } else if (above50 !== null) {
+      label = above50 ? "Bullish" : "Bearish";
+    }
+    var score = 0, count = 0;
+    if (above50 !== null) { score += above50 ? 1 : -1; count++; }
+    if (above200 !== null) { score += above200 ? 1 : -1; count++; }
+    if (count) score += slopeScore;
+    score = clamp(score / (count + 1), -1, 1);
+    return { label: label, slope: slope, above50: above50, above200: above200, score: score };
+  }
+
+  function pctChange(a, b) {
+    if (!a || !b) return null;
+    return (b - a) / a * 100;
+  }
+
+  /* Full technical snapshot. `price` may be a live quote; when absent the last close is used.
+     Returns null-safe fields; nothing is fabricated when data is short. */
+  function analyze(candlesInput, dailyInput, priceInput) {
+    var candles = cleanCandles(candlesInput);
+    var daily = cleanCandles(dailyInput || []);
+    if (candles.length < 30) return { ok: false, error: "Not enough candles to calculate indicators.", candles: candles };
+    var n = candles.length;
+    var closes = closesOf(candles);
+    var price = num(priceInput);
+    if (price === null) price = closes[n - 1];
+
+    var e20 = ema(closes, 20), e50 = ema(closes, 50), e200 = ema(closes, 200);
+    var s50 = sma(closes, 50);
+    var rsi14 = rsi(closes, 14);
+    var m = macd(closes, 12, 26, 9);
+    var atr14 = atr(candles, 14);
+    var atrVal = atr14[n - 1];
+
+    var swings = detectSwings(candles, 50, 2);
+    var fib = fibLevels(swings);
+    var piv = pivotPoints(previousDay(daily));
+    var trend = trendOf(candles, e50, e200, atrVal);
+
+    var volumes = candles.map(function (c) { return c.volume; }).filter(function (v) { return v !== null && v > 0; });
+    var volume = volumes.length >= 5 ? {
+      available: true, last: candles[n - 1].volume,
+      avg20: mean(volumes.slice(-20)), label: "Tick volume (broker feed)"
+    } : { available: false, last: null, avg20: null, label: "Not available" };
+
+    var macdLine = m.line[n - 1], macdSignal = m.signal[n - 1], macdHist = m.hist[n - 1];
+    var prevHist = n >= 2 ? m.hist[n - 2] : null;
+    var rsiVal = rsi14[n - 1];
+
+    /* ---- weighted factor scoring ---- */
+    var factors = [];
+    function add(key, label, score, weight, reason) {
+      factors.push({ key: key, label: label, score: clamp(score, -1, 1), weight: weight, reason: reason });
+    }
+
+    var trendReason;
+    if (trend.above50 === null) trendReason = "EMA 50 is still warming up.";
+    else if (trend.above50 && trend.above200) trendReason = "Price is above EMA 50 and EMA 200" + (trend.slope !== null ? (trend.slope > 0 ? ", and EMA 50 is rising." : ", but EMA 50 is falling.") : ".");
+    else if (!trend.above50 && trend.above200 === false) trendReason = "Price is below EMA 50 and EMA 200" + (trend.slope !== null ? (trend.slope < 0 ? ", and EMA 50 is falling." : ", but EMA 50 is rising.") : ".");
+    else trendReason = "Price sits between EMA 50 and EMA 200; trend is mixed.";
+    add("trend", "Trend (EMA 50/200 + slope)", trend.score, 2.2, trendReason);
+
+    var stack = 0, stackParts = [];
+    if (e20[n - 1] !== null) { stack += price > e20[n - 1] ? 0.5 : -0.5; stackParts.push(price > e20[n - 1] ? "above EMA 20" : "below EMA 20"); }
+    if (e20[n - 1] !== null && e50[n - 1] !== null) { stack += e20[n - 1] > e50[n - 1] ? 0.5 : -0.5; stackParts.push(e20[n - 1] > e50[n - 1] ? "EMA 20 over EMA 50" : "EMA 20 under EMA 50"); }
+    add("emaStack", "EMA 20/50 alignment", stack, 1.0, stackParts.length ? "Short-term structure: " + stackParts.join(", ") + "." : "EMA alignment unavailable.");
+
+    var rsiScore = 0, rsiText = "";
+    if (rsiVal === null) { rsiText = "RSI is still warming up."; }
+    else if (rsiVal >= 70) { rsiScore = -0.9; rsiText = "RSI " + rsiVal.toFixed(1) + " is overbought; risk of a pullback."; }
+    else if (rsiVal >= 60) { rsiScore = 0.35; rsiText = "RSI " + rsiVal.toFixed(1) + " shows bullish momentum without being overbought."; }
+    else if (rsiVal > 50) { rsiScore = 0.15; rsiText = "RSI " + rsiVal.toFixed(1) + " is mildly positive."; }
+    else if (rsiVal > 40) { rsiScore = -0.15; rsiText = "RSI " + rsiVal.toFixed(1) + " is mildly negative."; }
+    else if (rsiVal > 30) { rsiScore = -0.35; rsiText = "RSI " + rsiVal.toFixed(1) + " shows bearish momentum but is not oversold."; }
+    else { rsiScore = 0.9; rsiText = "RSI " + rsiVal.toFixed(1) + " is oversold; a bounce is possible."; }
+    add("rsi", "RSI (14)", rsiScore, 1.3, rsiText);
+
+    var macdScore = 0, macdText, crossText = "";
+    var crossUp = false, crossDown = false;
+    for (var ci = n - 1; ci >= Math.max(1, n - 3); ci--) {
+      if (m.line[ci] !== null && m.signal[ci] !== null && m.line[ci - 1] !== null && m.signal[ci - 1] !== null) {
+        if (m.line[ci] > m.signal[ci] && m.line[ci - 1] <= m.signal[ci - 1]) crossUp = true;
+        if (m.line[ci] < m.signal[ci] && m.line[ci - 1] >= m.signal[ci - 1]) crossDown = true;
+        break;
+      }
+    }
+    if (macdLine === null || macdSignal === null) { macdText = "MACD is still warming up."; }
+    else {
+      macdScore += macdLine > macdSignal ? 0.5 : -0.5;
+      macdScore += macdLine > 0 ? 0.25 : -0.25;
+      if (macdHist !== null && prevHist !== null) macdScore += macdHist > prevHist ? 0.25 : -0.25;
+      if (crossUp) { macdScore += 0.4; crossText = " It crossed above its signal in the last three bars."; }
+      if (crossDown) { macdScore -= 0.4; crossText = " It crossed below its signal in the last three bars."; }
+      macdText = "MACD line is " + (macdLine > macdSignal ? "above" : "below") + " its signal and the histogram is "
+        + (macdHist !== null && prevHist !== null ? (macdHist > prevHist ? "expanding" : "contracting") : "flat") + "." + crossText;
+    }
+    add("macd", "MACD (12,26,9)", macdScore, 1.5, macdText);
+
+    var pivotScore = 0, pivotText = "Previous-day pivots are unavailable.";
+    if (piv && atrVal) {
+      var distP = price - piv.pivot;
+      if (Math.abs(distP) < 0.2 * atrVal) { pivotScore = 0; pivotText = "Price is sitting on the daily pivot (" + piv.pivot.toFixed(2) + "); indecision."; }
+      else { pivotScore = clamp(distP / (1.2 * atrVal), -1, 1); pivotText = "Price is " + (distP > 0 ? "above" : "below") + " the daily pivot at " + piv.pivot.toFixed(2) + "."; }
+    }
+    add("pivot", "Daily pivot position", pivotScore, 0.7, pivotText);
+
+    var fibScore = 0, fibText = "Fibonacci swing is unavailable.";
+    if (fib) {
+      var pos = fib.direction === "up" ? (price - fib.low) / fib.range : (fib.high - price) / fib.range;
+      pos = clamp(pos, 0, 1);
+      fibScore = fib.direction === "up" ? pos * 2 - 1 : 1 - pos * 2;
+      var edge = pos >= 0.7 ? (fib.direction === "up" ? "near the swing high" : "near the swing low")
+        : pos <= 0.3 ? (fib.direction === "up" ? "near the swing low" : "near the swing high") : "mid-swing";
+      fibText = "Price is " + (pos * 100).toFixed(0) + "% through the latest " + (fib.direction === "up" ? "up" : "down") + " swing (" + edge + ").";
+
+      /* Proximity confluence: a pullback into 38.2/50/61.8 is support in an up leg
+         and resistance in a down leg. Only applies inside 0.3 ATR of the level. */
+      var nearFib = null, nearDist = Infinity;
+      fib.levels.forEach(function (l) {
+        if (l.kind !== "retracement" || [38.2, 50, 61.8].indexOf(l.ratio) === -1) return;
+        var dd = Math.abs(price - l.price);
+        if (dd < nearDist) { nearDist = dd; nearFib = l; }
+      });
+      if (nearFib && atrVal && nearDist <= 0.3 * atrVal) {
+        var holding = fib.direction === "up" ? price >= nearFib.price : price <= nearFib.price;
+        if (fib.direction === "up") fibScore = holding ? 0.35 : -0.35;
+        else fibScore = holding ? -0.35 : 0.35;
+        fibText = "Price is testing the " + nearFib.ratio + "% " + (fib.direction === "up" ? "retracement support" : "retracement resistance")
+          + " at " + nearFib.price.toFixed(2) + (holding ? " and holding the expected side." : " after crossing to the other side.");
+      }
+    }
+    add("fib", "Fibonacci swing position", fibScore, 0.8, fibText);
+
+    var totalWeight = factors.reduce(function (s, f) { return s + f.weight; }, 0);
+    var weighted = factors.reduce(function (s, f) { return s + f.score * f.weight; }, 0);
+    var net = totalWeight ? weighted / totalWeight : 0;
+
+    var verdictKey, verdictLabel;
+    if (net >= 0.5) { verdictKey = "strongBuy"; verdictLabel = "Strong Buy"; }
+    else if (net >= 0.15) { verdictKey = "buy"; verdictLabel = "Buy"; }
+    else if (net > -0.15) { verdictKey = "neutral"; verdictLabel = "Neutral"; }
+    else if (net > -0.5) { verdictKey = "sell"; verdictLabel = "Sell"; }
+    else { verdictKey = "strongSell"; verdictLabel = "Strong Sell"; }
+    var confidence = Math.round(clamp(50 + Math.abs(net) * 50, 50, 96));
+
+    var reasons = factors.slice().sort(function (a, b) {
+      return Math.abs(b.score * b.weight) - Math.abs(a.score * a.weight);
+    }).slice(0, 5).map(function (f) { return f.reason; });
+
+    var side = net >= 0.15 ? "buy" : (net <= -0.15 ? "sell" : (trend.score >= 0 ? "buy" : "sell"));
+    var neutral = Math.abs(net) < 0.15;
+    var plan = buildPlan(price, atrVal, swings, fib, piv, side, neutral);
+
+    var levels = buildLevels(price, piv, swings, fib, e200[n - 1], atrVal);
+
+    return {
+      ok: true,
+      candles: candles,
+      last: candles[n - 1],
+      price: price,
+      series: { ema20: e20, ema50: e50, ema200: e200 },
+      indicators: {
+        rsi: rsiVal,
+        macd: { line: macdLine, signal: macdSignal, hist: macdHist, prevHist: prevHist },
+        ema20: e20[n - 1], ema50: e50[n - 1], ema200: e200[n - 1], sma50: s50[n - 1],
+        atr: atrVal, atrPct: atrVal ? atrVal / price * 100 : null,
+        volume: volume
+      },
+      pivot: piv,
+      swing: swings,
+      fib: fib,
+      trend: trend,
+      verdict: {
+        key: verdictKey, label: verdictLabel, net: net,
+        confidence: confidence, reasons: reasons, factors: factors,
+        side: side, neutral: neutral
+      },
+      plan: plan,
+      levels: levels
+    };
+  }
+
+  /* Entry / stop / targets. Every target is at least 1.5R from entry.
+     Buy: SL below entry, TPs above. Sell: SL above entry, TPs below. */
+  function buildPlan(price, atrVal, swings, fib, piv, side, neutral) {
+    if (!isFinite(price) || !atrVal || atrVal <= 0) return null;
+    var dir = side === "buy" ? 1 : -1;
+    var stopReason = "1.5 × ATR(14)";
+    var sl;
+
+    if (side === "buy") {
+      var swLow = swings && swings.low ? swings.low.price : null;
+      var dLow = swLow !== null ? price - swLow : null;
+      if (dLow !== null && dLow >= 0.8 * atrVal && dLow <= 2.5 * atrVal) {
+        sl = swLow - 0.15 * atrVal;
+        stopReason = "Swing low (" + swLow.toFixed(2) + ") − 0.15 × ATR";
+      } else {
+        sl = price - 1.5 * atrVal;
+      }
+    } else {
+      var swHigh = swings && swings.high ? swings.high.price : null;
+      var dHigh = swHigh !== null ? swHigh - price : null;
+      if (dHigh !== null && dHigh >= 0.8 * atrVal && dHigh <= 2.5 * atrVal) {
+        sl = swHigh + 0.15 * atrVal;
+        stopReason = "Swing high (" + swHigh.toFixed(2) + ") + 0.15 × ATR";
+      } else {
+        sl = price + 1.5 * atrVal;
+      }
+    }
+    sl = round2(sl);
+    if (side === "buy" && sl >= price) sl = round2(price - 0.01);
+    if (side === "sell" && sl <= price) sl = round2(price + 0.01);
+
+    var risk = Math.abs(price - sl);
+    if (!(risk > 0)) return null;
+
+    var entry = round2(price);
+    var tp1 = round2(price + dir * Math.max(1.5 * risk, 1.2 * atrVal));
+    var tp2 = round2(price + dir * Math.max(2.5 * risk, 2.1 * atrVal));
+    var tp3 = round2(price + dir * Math.max(4.0 * risk, 3.4 * atrVal));
+
+    /* Keep the ordering correct after rounding. */
+    if (side === "buy") {
+      if (tp1 <= entry) tp1 = round2(entry + 0.01);
+      if (tp2 <= tp1) tp2 = round2(tp1 + 0.01);
+      if (tp3 <= tp2) tp3 = round2(tp2 + 0.01);
+    } else {
+      if (tp1 >= entry) tp1 = round2(entry - 0.01);
+      if (tp2 >= tp1) tp2 = round2(tp1 - 0.01);
+      if (tp3 >= tp2) tp3 = round2(tp2 - 0.01);
+    }
+
+    var fibNote = null;
+    if (fib) {
+      var target = null;
+      for (var i = 0; i < fib.levels.length; i++) {
+        if (fib.levels[i].kind === "extension" && fib.levels[i].ratio === 161.8) target = fib.levels[i].price;
+      }
+      if (target !== null && (side === "buy" ? target > entry : target < entry)) {
+        fibNote = "161.8% Fibonacci extension sits at " + round2(target).toFixed(2) + ".";
+      }
+    }
+
+    function rr(tp) { return Math.abs(tp - entry) / risk; }
+    return {
+      side: side, neutral: neutral, entry: entry, sl: sl,
+      tp1: tp1, tp2: tp2, tp3: tp3,
+      risk: round2(risk), pips: Math.round(risk / 0.1),
+      rr1: round2(rr(tp1)), rr2: round2(rr(tp2)), rr3: round2(rr(tp3)),
+      slPips: Math.round(Math.abs(entry - sl) / 0.1),
+      tpPips: [Math.round(Math.abs(tp1 - entry) / 0.1), Math.round(Math.abs(tp2 - entry) / 0.1), Math.round(Math.abs(tp3 - entry) / 0.1)],
+      stopReason: stopReason, fibNote: fibNote,
+      atr: atrVal
+    };
+  }
+
+  /* Combine pivot, swing and Fibonacci levels; return the three nearest
+     resistance and support levels, sorted by distance from price. */
+  function buildLevels(price, piv, swings, fib, ema200, atrVal) {
+    var cands = [];
+    if (piv) {
+      cands.push({ price: piv.r1, name: "Pivot R1" }, { price: piv.r2, name: "Pivot R2" }, { price: piv.r3, name: "Pivot R3" });
+      cands.push({ price: piv.s1, name: "Pivot S1" }, { price: piv.s2, name: "Pivot S2" }, { price: piv.s3, name: "Pivot S3" });
+      cands.push({ price: piv.pivot, name: "Daily pivot" });
+    }
+    if (swings && swings.high) cands.push({ price: swings.high.price, name: "Swing high" });
+    if (swings && swings.low) cands.push({ price: swings.low.price, name: "Swing low" });
+    if (fib) fib.levels.forEach(function (l) { cands.push({ price: l.price, name: "Fib " + l.ratio + "%" + (l.kind === "extension" ? " ext" : "") }); });
+    if (ema200 !== null && ema200 !== undefined) cands.push({ price: ema200, name: "EMA 200" });
+
+    cands = cands.filter(function (c) { return isFinite(c.price) && c.price > 0; });
+    var tol = atrVal ? 0.12 * atrVal : 0.05;
+
+    function pick(above) {
+      var base = round2(price);
+      var arr = cands.filter(function (c) { return above ? c.price > base : c.price < base; });
+      arr.sort(function (a, b) { return above ? a.price - b.price : b.price - a.price; });
+      var out = [];
+      for (var i = 0; i < arr.length && out.length < 3; i++) {
+        var rp = round2(arr[i].price);
+        if (above ? rp <= base : rp >= base) continue;
+        var dup = out.some(function (o) { return Math.abs(o.price - rp) < tol; });
+        if (!dup) out.push({ price: rp, name: arr[i].name });
+      }
+      return out.map(function (l, i) {
+        return {
+          label: (above ? "R" : "S") + (i + 1), name: l.name, price: l.price,
+          distance: round2(Math.abs(l.price - base)), pips: Math.round(Math.abs(l.price - base) / 0.1)
+        };
+      });
+    }
+    return { resistance: pick(true), support: pick(false) };
+  }
+
+  function round2(v) {
+    return isFinite(v) ? Math.round(v * 100) / 100 : v;
+  }
+
+  return {
+    num: num,
+    clamp: clamp,
+    cleanCandles: cleanCandles,
+    sma: sma,
+    ema: ema,
+    rsi: rsi,
+    macd: macd,
+    atr: atr,
+    pivotPoints: pivotPoints,
+    previousDay: previousDay,
+    detectSwings: detectSwings,
+    fibLevels: fibLevels,
+    analyze: analyze,
+    buildPlan: buildPlan,
+    buildLevels: buildLevels,
+    round2: round2
+  };
+});
+
+
+/* ============================================================================
+   XAUUSD Price Predictor — UI + data layer
+   SETUP: put your free Twelve Data API key in API_KEY below.
+   Free key: https://twelvedata.com/pricing  (Basic plan)
+   The key is visible in the page source; use a dedicated key and watch quota.
+   ========================================================================== */
+var API_KEY = "24956cb6f4bd4e12893fc768d93aab2d"; // <-- Twelve Data API key
+var API_BASE = "https://api.twelvedata.com";
+var SYMBOL = "XAU/USD";
+var SOURCE_NAME = "Twelve Data";
+var PRICE_API = "https://api.gold-api.com/price/XAU"; // keyless live spot feed; Twelve Data is the fallback
+var REFRESH_MS = 30000;
+
+(function () {
+  "use strict";
+
+  var TF = {
+    "15m": { api: "15min", ms: 15 * 60 * 1000, label: "15m" },
+    "1h": { api: "1h", ms: 60 * 60 * 1000, label: "1h" },
+    "4h": { api: "4h", ms: 4 * 60 * 60 * 1000, label: "4h" },
+    "1D": { api: "1day", ms: 24 * 60 * 60 * 1000, label: "1D" }
+  };
+
+  var S = {
+    tf: "1h",
+    quote: null,
+    quoteAt: 0,
+    lastQuoteOk: 0,
+    priceSource: "",
+    candles: {},
+    daily: { data: [], at: 0, retryAt: 0, lastRefreshDay: "" },
+    analysis: null,
+    stale: false,
+    lastError: "",
+    quoteError: "",
+    candleError: "",
+    dataWarning: "",
+    loading: true,
+    quoteBusy: false,
+    candleBusy: false,
+    dailyBusy: false,
+    tfLoading: false,
+    nextAt: 0,
+    candleRetryAt: 0,
+    chartSignature: ""
+  };
+
+  function $(id) { return document.getElementById("xau-" + id); }
+  function fmt(v, d) {
+    if (v === null || v === undefined || !isFinite(v)) return "—";
+    return Number(v).toLocaleString("en-US", { minimumFractionDigits: d === undefined ? 2 : d, maximumFractionDigits: d === undefined ? 2 : d });
+  }
+  function fmtSigned(v, d) {
+    if (v === null || v === undefined || !isFinite(v)) return "—";
+    var dp = d === undefined ? 2 : d;
+    if (Math.abs(v) < 0.5 * Math.pow(10, -dp)) return fmt(0, dp);
+    return (v > 0 ? "+" : "") + fmt(v, dp);
+  }
+  function pips(v) { return fmt(Math.round(Math.abs(v) / 0.1), 0); }
+  function localTime(ts) {
+    if (!ts) return "—";
+    try {
+      return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    } catch (e) { return "—"; }
+  }
+  function parseCandleTime(dt) {
+    if (!dt) return NaN;
+    var s = String(dt).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return Date.parse(s + "T00:00:00Z");
+    return Date.parse(s.replace(" ", "T") + "Z");
+  }
+  function apiError(json) {
+    var e = new Error(json && json.message ? json.message : "API request failed");
+    e.code = json && json.code;
+    return e;
+  }
+  function friendly(err) {
+    var msg = String((err && err.message) || err || "Unknown error");
+    var code = err && err.code;
+    if (!API_KEY || API_KEY.indexOf("PASTE") !== -1 || API_KEY.length < 20) {
+      return "No API key set. Open the code and paste a free Twelve Data key into API_KEY at the top of the script.";
+    }
+    if (code === 429 || /limit|credits|too many/i.test(msg)) {
+      return "Twelve Data rate limit reached. The free plan allows 8 requests per minute; this tool will retry automatically.";
+    }
+    if (code === 401 || code === 403 || /api key|apikey|invalid/i.test(msg)) {
+      return "Twelve Data rejected the API key. Check the API_KEY constant in the code.";
+    }
+    if (/network|fetch|abort|timeout|load failed/i.test(msg)) {
+      return "Could not reach Twelve Data (network or CORS error). Check your connection; retrying automatically.";
+    }
+    return msg;
+  }
+
+  function syncErrorState() {
+    S.lastError = S.quoteError || S.candleError || S.dataWarning || "";
+    S.stale = (!!S.quoteError && !!S.quote) || (!!S.candleError && !!S.candles[S.tf]);
+  }
+
+  function fetchJSON(url, timeoutMs) {
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, timeoutMs || 15000);
+    return fetch(url, ctrl ? { signal: ctrl.signal, cache: "no-store" } : { cache: "no-store" })
+      .then(function (r) {
+        if (!r.ok) {
+          var err = new Error("HTTP " + r.status);
+          err.code = r.status;
+          throw err;
+        }
+        return r.json();
+      })
+      .finally(function () { clearTimeout(timer); });
+  }
+
+  function api(path, params) {
+    var q = new URLSearchParams();
+    q.set("symbol", SYMBOL);
+    q.set("apikey", API_KEY);
+    Object.keys(params || {}).forEach(function (k) { q.set(k, params[k]); });
+    return fetchJSON(API_BASE + path + "?" + q.toString()).then(function (j) {
+      if (j && j.status === "error") throw apiError(j);
+      if (j && j.code && j.message && !j.values && !j.close) throw apiError(j);
+      return j;
+    });
+  }
+
+  /* ----------------------------- data loading ----------------------------- */
+
+  function refreshPrice() {
+    if (S.quoteBusy) return Promise.resolve();
+    S.quoteBusy = true;
+    return fetchJSON(PRICE_API, 12000)
+      .then(function (j) {
+        var p = parseFloat(j.price);
+        if (!isFinite(p) || p <= 0) throw new Error("Price response did not include a price.");
+        S.quote = { price: p };
+        S.priceSource = "gold-api.com";
+        S.quoteAt = Date.now();
+        S.lastQuoteOk = Date.now();
+        S.quoteError = "";
+        syncErrorState();
+        analyze();
+        render();
+      })
+      .catch(function (err) {
+        S.quoteError = "Live price feed (gold-api.com) unavailable; retrying automatically.";
+        if (!S.quote || !isFinite(S.quote.price)) {
+          return fetchTDQuote();
+        }
+        syncErrorState();
+        render();
+      })
+      .finally(function () {
+        S.quoteBusy = false;
+        S.nextAt = Date.now() + REFRESH_MS;
+        updateCountdown();
+      });
+  }
+
+  /* Fallback only: one Twelve Data quote if the keyless price feed cannot be reached. */
+  function fetchTDQuote() {
+    return api("/quote", {})
+      .then(function (j) {
+        var p = parseFloat(j.close);
+        if (!isFinite(p) || p <= 0) throw new Error("Quote response did not include a price.");
+        S.quote = { price: p };
+        S.priceSource = "Twelve Data";
+        S.quoteAt = Date.now();
+        S.lastQuoteOk = Date.now();
+        S.quoteError = "";
+        syncErrorState();
+        analyze();
+        render();
+      })
+      .catch(function (err) {
+        S.quoteError = friendly(err);
+        syncErrorState();
+        render();
+      });
+  }
+
+  function candlesFor(tf, force) {
+    var cache = S.candles[tf];
+    if (!force && cache && cache.data.length >= 30 && !candleBoundaryDue(tf)) return Promise.resolve(cache.data);
+    if (S.candleBusy) return Promise.resolve(cache ? cache.data : []);
+    S.candleBusy = true;
+    S.tfLoading = !cache;
+    if (!cache) render();
+    var previousLast = cache ? cache.last : null;
+
+    return api("/time_series", { interval: TF[tf].api, outputsize: "300", order: "ASC", timezone: "UTC" })
+      .then(function (j) {
+        var data = window.XAUEngine.cleanCandles(j.values || []);
+        if (data.length < 30) throw new Error("The API returned too few candles for " + tf + ".");
+        S.candles[tf] = { data: data, at: Date.now(), last: data[data.length - 1].datetime };
+        if (previousLast && previousLast === S.candles[tf].last) S.candleRetryAt = Date.now() + 60000;
+        else S.candleRetryAt = 0;
+        S.dataWarning = data.length < 200
+          ? "Only " + data.length + " candles returned; EMA 200 needs 200. Showing what is available."
+          : "";
+        syncErrorState();
+        analyze();
+      })
+      .catch(function (err) {
+        S.candleError = friendly(err);
+        syncErrorState();
+        render();
+      })
+      .finally(function () {
+        S.candleBusy = false;
+        S.tfLoading = false;
+        render();
+      });
+  }
+
+  function ensureDaily(force) {
+    if (S.dailyBusy) return Promise.resolve(S.daily.data);
+    if (!force && S.daily.data.length && !dailyBoundaryDue()) return Promise.resolve(S.daily.data);
+    if (!force && Date.now() < S.daily.retryAt) return Promise.resolve(S.daily.data);
+    S.dailyBusy = true;
+    return api("/time_series", { interval: "1day", outputsize: "10", order: "ASC", timezone: "UTC" })
+      .then(function (j) {
+        var data = window.XAUEngine.cleanCandles(j.values || []);
+        if (!data.length) throw new Error("No daily candles returned.");
+        S.daily = { data: data, at: Date.now(), retryAt: 0, lastRefreshDay: new Date().toISOString().slice(0, 10) };
+        analyze();
+      })
+      .catch(function () {
+        S.daily.retryAt = Date.now() + 10 * 60 * 1000;
+      })
+      .finally(function () { S.dailyBusy = false; });
+  }
+
+  /* Pivots need one completed daily candle per UTC day. Refresh once after
+     the UTC day rolls over, then leave the daily cache alone. */
+  function dailyBoundaryDue() {
+    if (!S.daily.data.length) return true;
+    var today = new Date().toISOString().slice(0, 10);
+    if (S.daily.lastRefreshDay === today) return false;
+    return Date.now() >= Date.parse(today + "T00:05:00Z");
+  }
+
+  function candleBoundaryDue(tf) {
+    var cache = S.candles[tf];
+    if (!cache) return true;
+    if (Date.now() < S.candleRetryAt) return false;
+    if (tf === "1D") {
+      var last = String(cache.last).slice(0, 10);
+      var today = new Date().toISOString().slice(0, 10);
+      return last < today && Date.now() >= Date.parse(today + "T00:05:00Z");
+    }
+    var t = parseCandleTime(cache.last);
+    return isFinite(t) && Date.now() >= t + TF[tf].ms + 4000;
+  }
+
+  function analyze() {
+    var cache = S.candles[S.tf];
+    if (!cache || cache.data.length < 30) return;
+    var data = cache.data;
+    if (S.quote && isFinite(S.quote.price)) {
+      data = data.slice();
+      var last = Object.assign({}, data[data.length - 1]);
+      last.close = S.quote.price;
+      if (S.quote.price > last.high) last.high = S.quote.price;
+      if (S.quote.price < last.low) last.low = S.quote.price;
+      data[data.length - 1] = last;
+    }
+    var a = window.XAUEngine.analyze(data, S.daily.data, S.quote ? S.quote.price : null);
+    S.analysis = a;
+    S.loading = false;
+    render();
+  }
+
+  function initialLoad() {
+    S.loading = true;
+    render();
+    var tf = S.tf;
+    Promise.allSettled([refreshPrice(), candlesFor(tf, true), ensureDaily(true)]).then(function () {
+      S.loading = false;
+      analyze();
+      render();
+      if (!S.quote && !S.candles[tf]) S.lastError = S.lastError || "Live data could not be loaded. Check the API key and network.";
+      render();
+    });
+  }
+
+  /* ------------------------------- rendering ------------------------------ */
+
+  function render() {
+    if (!document.getElementById("xau-root")) return;
+    renderHeader();
+    renderAlert();
+    if (S.analysis && S.analysis.ok) {
+      renderVerdict(S.analysis.verdict);
+      renderPlan(S.analysis.plan, S.analysis);
+      renderLevels(S.analysis.levels);
+      renderIndicators(S.analysis);
+      renderFib(S.analysis.fib, S.analysis.price, S.analysis.swing);
+    } else {
+      clearAnalysisViews(S.tfLoading ? "Loading " + S.tf + " candles…" : "Waiting for live data…");
+    }
+    $("loading").hidden = !(S.loading || S.tfLoading);
+    if (S.tfLoading) $("loading").textContent = "Loading " + S.tf + " candles…";
+    else if (S.loading) $("loading").textContent = "Loading live gold data…";
+    if (window.requestAnimationFrame) window.requestAnimationFrame(drawChart);
+  }
+
+  function renderHeader() {
+    var priceEl = $("price"), changeEl = $("change");
+    var price = S.quote ? S.quote.price : (S.analysis && S.analysis.ok ? S.analysis.price : null);
+    priceEl.textContent = fmt(price);
+    priceEl.classList.toggle("xau-dim", !S.quote);
+
+    var change = null, pct = null;
+    if (S.analysis && S.analysis.ok) {
+      var c = fallbackChange();
+      if (c) { change = c.change; pct = c.pct; }
+    }
+    changeEl.className = "xau-change";
+    if (change === null) {
+      changeEl.textContent = "24h change unavailable";
+      changeEl.classList.add("xau-change-flat");
+    } else {
+      var up = change >= 0;
+      changeEl.classList.add(up ? "xau-up" : "xau-down");
+      changeEl.textContent = "24h " + (up ? "▲ " : "▼ ") + fmtSigned(change) + " (" + fmtSigned(pct) + "%)";
+      changeEl.setAttribute("title", "Change versus the previous completed daily close (24-hour reference)");
+    }
+    $("updated").textContent = "Last updated " + localTime(S.quoteAt || (S.analysis && S.candles[S.tf] ? S.candles[S.tf].at : 0));
+    $("source").textContent = "Live: " + (S.priceSource || "waiting") + " · Candles: " + SOURCE_NAME;
+    $("stale").hidden = !S.stale;
+    $("tf-current").textContent = S.tf;
+    var tf2 = $("tf-current-2");
+    if (tf2) tf2.textContent = S.tf;
+
+    var buttons = document.querySelectorAll("#xau-root .xau-tf button");
+    for (var i = 0; i < buttons.length; i++) {
+      var on = buttons[i].getAttribute("data-tf") === S.tf;
+      buttons[i].classList.toggle("is-active", on);
+      buttons[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    updateCountdown();
+  }
+
+  function fallbackChange() {
+    var p = S.analysis ? S.analysis.price : null;
+    if (!isFinite(p)) return null;
+    var ref = null;
+    var prev = window.XAUEngine.previousDay(S.daily.data);
+    if (prev) {
+      ref = prev.close;
+    } else {
+      var cache = S.candles[S.tf];
+      if (!cache) return null;
+      var target = Date.now() - 86400000;
+      for (var i = cache.data.length - 1; i >= 0; i--) {
+        var t = parseCandleTime(cache.data[i].datetime);
+        if (isFinite(t) && t <= target) { ref = cache.data[i].close; break; }
+      }
+    }
+    if (ref === null) return null;
+    return { change: p - ref, pct: (p - ref) / ref * 100 };
+  }
+
+  function renderAlert() {
+    var box = $("alert");
+    var hasData = !!(S.quote || (S.analysis && S.analysis.ok));
+    var msg = S.lastError;
+    if (!msg && S.loading) { box.hidden = true; return; }
+    if (!msg && !S.stale) { box.hidden = true; return; }
+    if (!msg && S.stale) msg = "Live refresh failed. Showing the last known values.";
+    box.hidden = false;
+    $("alert-text").textContent = msg + (hasData ? " Last known values are marked stale." : "");
+  }
+
+  function clearAnalysisViews(message) {
+    $("verdict-label").textContent = "—";
+    $("verdict-label").className = "xau-verdict-label is-neutral";
+    $("verdict-conf").textContent = "—";
+    $("verdict-bar").style.width = "0%";
+    $("verdict-bar").className = "xau-verdict-bar is-neutral";
+    $("verdict-sub").textContent = "Technical analysis signal · waiting for candles";
+    $("verdict-reasons").textContent = "";
+    $("plan-side").textContent = "—";
+    $("plan-side").className = "xau-pill neutral";
+    $("plan-side-note").textContent = "—";
+    $("plan-note").textContent = "";
+    $("plan-list").textContent = "";
+    var pm = document.createElement("div");
+    pm.className = "xau-muted";
+    pm.textContent = message;
+    $("plan-list").appendChild(pm);
+    levelRows($("res-list"), []);
+    levelRows($("sup-list"), []);
+    var ib = $("ind-body");
+    ib.textContent = "";
+    var itr = document.createElement("tr");
+    var itd = document.createElement("td");
+    itd.colSpan = 3; itd.className = "xau-muted"; itd.textContent = message;
+    itr.appendChild(itd); ib.appendChild(itr);
+    var fb = $("fib-body");
+    fb.textContent = "";
+    var ftr = document.createElement("tr");
+    var ftd = document.createElement("td");
+    ftd.colSpan = 3; ftd.className = "xau-muted"; ftd.textContent = message;
+    ftr.appendChild(ftd); fb.appendChild(ftr);
+    $("fib-head").textContent = "Waiting for swing data…";
+    $("chart-meta").textContent = "—";
+    var cv = $("chart");
+    if (cv) {
+      var ctx = cv.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, cv.width, cv.height);
+    }
+  }
+
+  function renderVerdict(v) {
+    var label = $("verdict-label");
+    label.textContent = v.label;
+    label.className = "xau-verdict-label " + verdictClass(v.key);
+    $("verdict-conf").textContent = v.confidence + "%";
+    $("verdict-bar").style.width = v.confidence + "%";
+    $("verdict-bar").className = "xau-verdict-bar " + verdictClass(v.key);
+    $("verdict-sub").textContent = "Technical analysis signal · " + S.tf + " timeframe · " + (v.neutral ? "no clear edge" : (v.side === "buy" ? "buy bias" : "sell bias"));
+
+    var list = $("verdict-reasons");
+    list.textContent = "";
+    var factors = v.factors.slice().sort(function (a, b) {
+      return Math.abs(b.score * b.weight) - Math.abs(a.score * a.weight);
+    }).slice(0, 5);
+    factors.forEach(function (f) {
+      var li = document.createElement("li");
+      var dot = document.createElement("span");
+      dot.className = "xau-dotmark " + (f.score > 0.12 ? "bull" : f.score < -0.12 ? "bear" : "neutral");
+      dot.setAttribute("aria-hidden", "true");
+      var text = document.createElement("span");
+      text.textContent = f.reason;
+      li.appendChild(dot);
+      li.appendChild(text);
+      list.appendChild(li);
+    });
+  }
+
+  function verdictClass(key) {
+    if (key === "strongBuy" || key === "buy") return "is-buy";
+    if (key === "strongSell" || key === "sell") return "is-sell";
+    return "is-neutral";
+  }
+
+  function planRow(name, price, meta, cls) {
+    var row = document.createElement("div");
+    row.className = "xau-plan-row" + (cls ? " " + cls : "");
+    var left = document.createElement("div");
+    left.className = "xau-plan-name";
+    left.textContent = name;
+    var right = document.createElement("div");
+    right.className = "xau-plan-right";
+    var p = document.createElement("div");
+    p.className = "xau-plan-price";
+    p.textContent = fmt(price);
+    var m = document.createElement("div");
+    m.className = "xau-plan-meta";
+    m.textContent = meta;
+    right.appendChild(p);
+    right.appendChild(m);
+    row.appendChild(left);
+    row.appendChild(right);
+    return row;
+  }
+
+  function renderPlan(plan, an) {
+    var list = $("plan-list");
+    list.textContent = "";
+    var side = $("plan-side");
+    if (!plan) {
+      side.textContent = "Unavailable";
+      side.className = "xau-pill neutral";
+      var n = document.createElement("div");
+      n.className = "xau-muted";
+      n.textContent = "Not enough volatility data to build a trade plan right now.";
+      list.appendChild(n);
+      $("plan-note").textContent = "";
+      return;
+    }
+    var buy = plan.side === "buy";
+    side.textContent = (plan.neutral ? "NEUTRAL · " : "") + (buy ? "BUY SETUP" : "SELL SETUP");
+    side.className = "xau-pill " + (buy ? "buy" : "sell");
+
+    list.appendChild(planRow("Entry", plan.entry, "Live market price", "entry"));
+    list.appendChild(planRow("Stop Loss", plan.sl, plan.slPips + " pips · " + plan.stopReason, "sl"));
+    list.appendChild(planRow("Take Profit 1", plan.tp1, plan.rr1.toFixed(2) + "R · " + plan.tpPips[0] + " pips", "tp"));
+    list.appendChild(planRow("Take Profit 2", plan.tp2, plan.rr2.toFixed(2) + "R · " + plan.tpPips[1] + " pips", "tp"));
+    list.appendChild(planRow("Take Profit 3", plan.tp3, plan.rr3.toFixed(2) + "R · " + plan.tpPips[2] + " pips", "tp"));
+    list.appendChild(planRow("Risk (1R)", plan.risk, plan.pips + " pips per unit", "risk"));
+
+    var note = "Stop from 1.5×ATR(14) or the nearest swing. Targets give at least 1.5R, 2.5R and 4R.";
+    if (plan.neutral) note = "Signal is neutral, so this is the higher-probability side only. Wait for a candle close beyond R1 or S1 before acting. " + note;
+    if (plan.fibNote) note += " " + plan.fibNote;
+    $("plan-note").textContent = note;
+    $("plan-side-note").textContent = buy ? "Stop below entry · targets above" : "Stop above entry · targets below";
+  }
+
+  function levelRows(container, items) {
+    container.textContent = "";
+    if (!items || !items.length) {
+      var d = document.createElement("div");
+      d.className = "xau-muted";
+      d.textContent = "Not available";
+      container.appendChild(d);
+      return;
+    }
+    items.forEach(function (l) {
+      var row = document.createElement("div");
+      row.className = "xau-lvl";
+      var top = document.createElement("div");
+      top.className = "xau-lvl-top";
+      var key = document.createElement("span");
+      key.className = "xau-lvl-key";
+      key.textContent = l.label;
+      var val = document.createElement("span");
+      val.className = "xau-lvl-val";
+      val.textContent = fmt(l.price);
+      top.appendChild(key);
+      top.appendChild(val);
+      var meta = document.createElement("div");
+      meta.className = "xau-lvl-meta";
+      var mid = document.createElement("span");
+      mid.className = "xau-lvl-name";
+      mid.textContent = l.name;
+      var dist = document.createElement("span");
+      dist.className = "xau-lvl-dist";
+      dist.textContent = "$" + fmt(l.distance) + " · " + l.pips + " pips";
+      meta.appendChild(mid);
+      meta.appendChild(dist);
+      row.appendChild(top);
+      row.appendChild(meta);
+      container.appendChild(row);
+    });
+  }
+
+  function renderLevels(levels) {
+    levelRows($("res-list"), levels.resistance);
+    levelRows($("sup-list"), levels.support);
+  }
+
+  function addRow(tbody, cells, cls) {
+    var tr = document.createElement("tr");
+    if (cls) tr.className = cls;
+    cells.forEach(function (c, i) {
+      var td = document.createElement(i === 0 ? "th" : "td");
+      if (i === 0) td.setAttribute("scope", "row");
+      if (c && typeof c === "object") {
+        td.appendChild(c);
+      } else {
+        td.textContent = c;
+      }
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+    return tr;
+  }
+
+  function badge(text, kind) {
+    var s = document.createElement("span");
+    s.className = "xau-badge " + (kind || "neutral");
+    s.textContent = text;
+    return s;
+  }
+
+  function renderIndicators(an) {
+    var body = $("ind-body");
+    body.textContent = "";
+    var ind = an.indicators, p = an.price;
+    var above = function (v) { return v === null ? "—" : (p > v ? "Above" : "Below"); };
+    var aboveKind = function (v) { return v === null ? "neutral" : (p > v ? "bull" : "bear"); };
+
+    addRow(body, ["RSI (14)", fmt(ind.rsi, 1), badge(
+      ind.rsi === null ? "Warming up" : ind.rsi >= 70 ? "Overbought" : ind.rsi <= 30 ? "Oversold" : ind.rsi > 50 ? "Bullish" : "Bearish",
+      ind.rsi === null ? "neutral" : ind.rsi >= 70 || ind.rsi <= 30 ? "warn" : ind.rsi > 50 ? "bull" : "bear"
+    )]);
+
+    var macdCell = document.createElement("div");
+    macdCell.className = "xau-mono";
+    macdCell.textContent = ind.macd.line === null ? "—" : fmt(ind.macd.line) + " / " + fmt(ind.macd.signal);
+    var macdSub = document.createElement("div");
+    macdSub.className = "xau-sub";
+    macdSub.textContent = ind.macd.hist === null ? "line / signal" : "line / signal · hist " + fmtSigned(ind.macd.hist);
+    var macdWrap = document.createElement("div");
+    macdWrap.appendChild(macdCell); macdWrap.appendChild(macdSub);
+    addRow(body, ["MACD (12,26,9)", macdWrap, badge(
+      ind.macd.hist === null ? "Warming up" : ind.macd.hist > 0 ? "Bullish" : "Bearish",
+      ind.macd.hist === null ? "neutral" : ind.macd.hist > 0 ? "bull" : "bear"
+    )]);
+
+    [["EMA 20", ind.ema20], ["EMA 50", ind.ema50], ["EMA 200", ind.ema200], ["SMA 50", ind.sma50]].forEach(function (pair) {
+      addRow(body, [pair[0], fmt(pair[1]), badge(above(pair[1]), aboveKind(pair[1]))]);
+    });
+    addRow(body, ["ATR (14)", fmt(ind.atr) + (ind.atrPct !== null ? " (" + ind.atrPct.toFixed(2) + "%)" : ""), badge("Volatility", "neutral")]);
+
+    var volText, volBadge;
+    if (ind.volume.available) {
+      volText = fmt(ind.volume.last, 0) + " · avg " + fmt(ind.volume.avg20, 0);
+      volBadge = badge("Tick volume", "neutral");
+    } else {
+      volText = "Not available";
+      volBadge = badge("No true volume", "neutral");
+    }
+    addRow(body, ["Volume", volText, volBadge]);
+    addRow(body, ["Trend", an.trend.label, badge(an.trend.label, an.trend.label === "Bullish" ? "bull" : an.trend.label === "Bearish" ? "bear" : "neutral")]);
+
+    $("vol-note").textContent = ind.volume.available
+      ? "Tick volume comes from the broker feed; spot gold has no centralised exchange volume."
+      : "Spot gold has no true volume. Twelve Data's XAU/USD feed does not supply tick volume, so it is marked not available rather than estimated.";
+  }
+
+  function renderFib(fib, price, swing) {
+    var body = $("fib-body");
+    body.textContent = "";
+    if (!fib) {
+      var td = document.createElement("tr");
+      var cell = document.createElement("td");
+      cell.colSpan = 3;
+      cell.className = "xau-muted";
+      cell.textContent = "Fibonacci levels unavailable (not enough swing data).";
+      td.appendChild(cell);
+      body.appendChild(td);
+      $("fib-head").textContent = "Fibonacci levels";
+      return;
+    }
+    $("fib-head").textContent = "Latest " + S.tf + " swing: " + fib.direction + " leg · " + fmt(fib.low) + " → " + fmt(fib.high);
+    var nearest = null, nearestDist = Infinity;
+    fib.levels.forEach(function (l) {
+      var d = Math.abs(l.price - price);
+      if (d < nearestDist) { nearestDist = d; nearest = l; }
+    });
+    fib.levels.forEach(function (l) {
+      var tr = document.createElement("tr");
+      if (l === nearest) tr.className = "is-nearest";
+      var th = document.createElement("th");
+      th.setAttribute("scope", "row");
+      th.textContent = l.ratio + "%" + (l.kind === "extension" ? " ext" : "");
+      var priceTd = document.createElement("td");
+      priceTd.className = "xau-mono";
+      priceTd.textContent = fmt(l.price);
+      var distTd = document.createElement("td");
+      distTd.className = "xau-fib-dist";
+      distTd.textContent = "$" + fmt(Math.abs(l.price - price)) + (l === nearest ? " · nearest" : "");
+      tr.appendChild(th); tr.appendChild(priceTd); tr.appendChild(distTd);
+      body.appendChild(tr);
+    });
+  }
+
+  /* -------------------------------- chart -------------------------------- */
+
+  function chartTime(dt) {
+    var d = new Date(parseCandleTime(dt));
+    if (!isFinite(d.getTime())) return String(dt).slice(5, 10);
+    var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    if (S.tf === "15m") return pad(d.getHours()) + ":" + pad(d.getMinutes());
+    if (S.tf === "1D") return d.getFullYear() + "-" + pad(d.getMonth() + 1);
+    return pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+
+  function drawChart() {
+    var cv = $("chart");
+    if (!cv || !S.analysis || !S.analysis.ok) return;
+    var cssW = cv.clientWidth;
+    if (!cssW) return;
+    var cssH = 270;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(cssW * dpr);
+    cv.height = Math.round(cssH * dpr);
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssW, cssH);
+
+    var all = S.analysis.candles;
+    var slice = all.slice(-120);
+    var pts = slice.map(function (c) { return c.close; });
+    if (pts.length < 2) return;
+    var levels = S.analysis.levels.resistance.slice(0, 2).concat(S.analysis.levels.support.slice(0, 2));
+    var lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts);
+    var span0 = hi - lo || 1;
+    levels.forEach(function (l) {
+      if (l.price > lo - span0 * 0.4 && l.price < hi + span0 * 0.4) {
+        lo = Math.min(lo, l.price); hi = Math.max(hi, l.price);
+      }
+    });
+    var span = hi - lo || 1;
+    lo -= span * 0.08; hi += span * 0.08;
+    var padL = 6, padR = 76, padT = 16, padB = 26;
+    var plotW = cssW - padL - padR, plotH = cssH - padT - padB;
+    var x = function (i) { return padL + plotW * (i / (pts.length - 1)); };
+    var y = function (v) { return padT + plotH * (1 - (v - lo) / (hi - lo)); };
+
+    ctx.font = "12px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textBaseline = "middle";
+    ctx.strokeStyle = "rgba(150, 170, 190, 0.14)";
+    ctx.fillStyle = "#8fa2b6";
+    ctx.lineWidth = 1;
+    for (var g = 0; g <= 4; g++) {
+      var gv = lo + (hi - lo) * g / 4;
+      var gy = y(gv);
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+      ctx.textAlign = "left";
+      ctx.fillText(fmt(gv), padL + plotW + 8, gy);
+    }
+
+    var marks = [0, Math.floor((pts.length - 1) / 2), pts.length - 1];
+    marks.forEach(function (i, mi) {
+      ctx.textAlign = mi === 0 ? "left" : mi === marks.length - 1 ? "right" : "center";
+      ctx.fillText(chartTime(slice[i].datetime), i === 0 ? padL : (i === pts.length - 1 ? padL + plotW : x(i)), cssH - 12);
+    });
+
+    var labelJobs = [];
+    levels.forEach(function (l, idx) {
+      if (l.price < lo || l.price > hi) return;
+      var ly = y(l.price);
+      var isRes = idx < 2;
+      ctx.strokeStyle = isRes ? "rgba(255, 93, 108, 0.55)" : "rgba(33, 197, 142, 0.55)";
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(padL, ly); ctx.lineTo(padL + plotW, ly); ctx.stroke();
+      ctx.setLineDash([]);
+      if (idx === 0 || idx === 2) {
+        labelJobs.push({
+          text: l.label + " " + fmt(l.price),
+          y: ly + (isRes ? -10 : 10),
+          color: isRes ? "#ff8b96" : "#57dcb0"
+        });
+      }
+    });
+
+    var ema = S.analysis.series.ema50.slice(-120);
+    ctx.beginPath();
+    var started = false;
+    ema.forEach(function (v, i) {
+      if (v === null || !isFinite(v)) return;
+      if (!started) { ctx.moveTo(x(i), y(v)); started = true; }
+      else ctx.lineTo(x(i), y(v));
+    });
+    if (started) {
+      ctx.strokeStyle = "rgba(122, 162, 255, 0.85)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    var grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+    grad.addColorStop(0, "rgba(245, 196, 81, 0.24)");
+    grad.addColorStop(1, "rgba(245, 196, 81, 0.01)");
+    ctx.beginPath();
+    ctx.moveTo(x(0), y(pts[0]));
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(x(i), y(pts[i]));
+    ctx.lineTo(x(pts.length - 1), padT + plotH);
+    ctx.lineTo(x(0), padT + plotH);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(x(0), y(pts[0]));
+    for (var j = 1; j < pts.length; j++) ctx.lineTo(x(j), y(pts[j]));
+    ctx.strokeStyle = "#f5c451";
+    ctx.lineWidth = 2;
+    ctx.lineJoin = "round";
+    ctx.stroke();
+
+    var lastX = x(pts.length - 1), lastY = y(pts[pts.length - 1]);
+    ctx.beginPath();
+    ctx.arc(lastX, lastY, 3.2, 0, Math.PI * 2);
+    ctx.fillStyle = "#f5c451";
+    ctx.fill();
+
+    /* Labels are drawn last so the price line and area never cover them. */
+    labelJobs.sort(function (a, b) { return a.y - b.y; });
+    for (var k = 1; k < labelJobs.length; k++) {
+      if (labelJobs[k].y - labelJobs[k - 1].y < 17) labelJobs[k].y = labelJobs[k - 1].y + 17;
+    }
+    ctx.font = "12px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textAlign = "left";
+    labelJobs.forEach(function (job) {
+      var ly2 = Math.max(10, Math.min(cssH - padB - 4, job.y));
+      var tw = ctx.measureText(job.text).width;
+      ctx.fillStyle = "rgba(10, 15, 21, 0.9)";
+      ctx.fillRect(padL + 4, ly2 - 8, tw + 8, 17);
+      ctx.fillStyle = job.color;
+      ctx.fillText(job.text, padL + 8, ly2);
+    });
+
+    $("chart-meta").textContent = pts.length + " closes · " + S.tf + " · high " + fmt(Math.max.apply(null, slice.map(function (c) { return c.high; }))) + " · low " + fmt(Math.min.apply(null, slice.map(function (c) { return c.low; }))) + " · EMA 50 line";
+  }
+
+  /* ------------------------------- controls ------------------------------- */
+
+  function updateCountdown() {
+    var el = $("countdown");
+    if (!el || !S.nextAt) return;
+    var left = Math.max(0, Math.ceil((S.nextAt - Date.now()) / 1000));
+    var prefix = S.lastError ? "Retry in " : "Refresh in ";
+    el.textContent = prefix + left + "s";
+    var bar = $("progress");
+    if (bar) bar.style.width = Math.max(0, Math.min(100, 100 * (1 - left / (REFRESH_MS / 1000)))) + "%";
+  }
+
+  function tick() {
+    if (document.hidden) return;
+    updateCountdown();
+    if (S.loading) return;
+    if (S.nextAt && Date.now() >= S.nextAt && !S.quoteBusy) refreshPrice();
+    if (S.analysis && !S.candleBusy && candleBoundaryDue(S.tf)) {
+      candlesFor(S.tf, true);
+    }
+    if (!S.daily || dailyBoundaryDue()) ensureDaily(false);
+  }
+
+  function setTimeframe(tf) {
+    if (!TF[tf] || tf === S.tf) return;
+    S.tf = tf;
+    S.lastError = "";
+    S.candleRetryAt = 0;
+    var cached = S.candles[tf];
+    if (cached) {
+      S.analysis = null;
+      analyze();
+      if (candleBoundaryDue(tf)) candlesFor(tf, true);
+    } else {
+      S.analysis = null;
+      S.tfLoading = true;
+      render();
+      candlesFor(tf, true);
+    }
+    render();
+  }
+
+  function init() {
+    if (!document.getElementById("xau-root")) return;
+    document.querySelectorAll("#xau-root .xau-tf button").forEach(function (b) {
+      b.addEventListener("click", function () { setTimeframe(b.getAttribute("data-tf")); });
+    });
+    var retry = $("retry");
+    if (retry) retry.addEventListener("click", function () {
+      S.lastError = "";
+      S.stale = false;
+      initialLoad();
+    });
+
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && Date.now() - S.lastQuoteOk > REFRESH_MS) refreshPrice();
+    });
+    if (typeof ResizeObserver !== "undefined") {
+      var ro = new ResizeObserver(function () { drawChart(); });
+      var c = $("chart");
+      if (c) ro.observe(c.parentElement);
+    } else {
+      window.addEventListener("resize", drawChart);
+    }
+    initialLoad();
+    setInterval(tick, 500);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+
+</script>
+
+</body>
+</html>
